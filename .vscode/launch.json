@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug Main Process",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder}/out/main/index.js",
+        "cwd": "${workspaceFolder}",
+        "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+        "windows": {
+          "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd"
+        },
+        "args": ["."],
+        "outputCapture": "std",
+        "env": {
+          "NODE_ENV": "production",
+          "ELECTRON_ENABLE_LOGGING": "true",
+          "ELECTRON_ENABLE_STACK_DUMPING": "true",
+          "SUPABASE_URL": "${env:SUPABASE_URL}",
+          "SUPABASE_ANON_KEY": "${env:SUPABASE_ANON_KEY}",
+          "CLERK_PUBLISHABLE_KEY": "${env:CLERK_PUBLISHABLE_KEY}",
+          "CLERK_FRONTEND_API": "${env:CLERK_FRONTEND_API}",
+          "APTABASE_APP_KEY": "${env:APTABASE_APP_KEY}",
+          "DASHBOARD_URL": "${env:DASHBOARD_URL}",
+          "OB_API_BASE": "${env:OB_API_BASE}",
+          "OB_SUPABASE_PWD": "${env:OB_SUPABASE_PWD}",
+          "OB_SUPABASE_USER": "${env:OB_SUPABASE_USER}",
+          "OB_SUPABASE_HOST": "${env:OB_SUPABASE_HOST}",
+          "OB_SUPABASE_DB": "${env:OB_SUPABASE_DB}"
+        },
+        "sourceMaps": true,
+        "protocol": "inspector",
+        "skipFiles": ["<node_internals>/**"]
+      },
+        
+
+  {
+    "name": "Debug Renderer Process",
+    "type": "chrome",
+    "request": "launch",
+    "url": "http://localhost:8989", // Or the URL of your renderer process
+    "webRoot": "${workspaceFolder}/out/renderer",
+    "sourceMaps": true,
+    "trace": true
+  }
+    ]
+  }
+  

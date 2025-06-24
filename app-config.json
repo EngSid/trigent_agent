@@ -1,0 +1,10 @@
+{
+    "development": {
+        "DASHBOARD_URL": "http://localhost:5174/ui/dashboard",
+        "API_BASE": "http://localhost:5050/ai/v1/api"
+    },
+    "production": {
+        "DASHBOARD_URL": "http://3.238.236.250:5173/ui/dashboard",
+        "API_BASE": "http://3.238.236.250:5050/ai/v1/api"
+    }
+}

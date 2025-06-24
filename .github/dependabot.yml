@@ -1,0 +1,128 @@
+# .github/dependabot.yml
+# Basic dependabot.yml file with configuration for multiple ecosystems
+# Place this file in the .github directory of your repository
+
+version: 2
+updates:
+  # Configuration for npm (JavaScript/TypeScript projects)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    target-branch: "develop" 
+    open-pull-requests-limit: 10
+    labels:
+      - "npm dependencies"
+      - "security"
+    # Ignore certain packages or specify version update requirements
+    ignore:
+      # Define at least one pattern or remove the ignore field entirely
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "npm"
+      include: "scope"
+    allow:
+      # Allow updates for security vulnerabilities only, or for all versions
+      - dependency-type: "all"
+
+  # Configuration for pip (Python projects)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+    open-pull-requests-limit: 5
+    labels:
+      - "python dependencies"
+      - "security"
+    commit-message:
+      prefix: "pip"
+      include: "scope"
+
+  # Configuration for Docker
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "docker"
+      - "security"
+    commit-message:
+      prefix: "docker"
+      include: "scope"
+
+  # Configuration for GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "github-actions"
+      - "ci"
+    commit-message:
+      prefix: "github-actions"
+      include: "scope"
+
+  # Maven configuration (Java projects)
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "java dependencies"
+      - "security"
+    commit-message:
+      prefix: "maven"
+      include: "scope"
+
+  # Uncomment other ecosystems as needed:
+  
+  # Go modules
+  # - package-ecosystem: "gomod"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   labels:
+  #     - "go dependencies"
+  #     - "security"
+
+  # NuGet (.NET projects)
+  # - package-ecosystem: "nuget"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   labels:
+  #     - "dotnet dependencies"
+  #     - "security"
+
+  # Terraform modules
+  # - package-ecosystem: "terraform"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "monthly"
+  #   labels:
+  #     - "terraform"
+  #     - "infrastructure"
+
+  # Cargo (Rust projects)
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "rust dependencies"
+      - "security"
+    commit-message:
+      prefix: "cargo"
+      include: "scope"
+    # Rust-specific settings
+    versioning-strategy: "auto"
+    allow:
+      - dependency-type: "all"

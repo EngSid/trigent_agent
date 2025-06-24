@@ -1,0 +1,121 @@
+name: Prod [macOS] Build & Deploy Opnbook App 
+
+on:
+  push:
+    tags:
+      - 'v-*-mac-prod'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    outputs:
+      artifact-name: installer-mac
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20.18.3
+          cache: 'npm'
+
+      - name: Clean Workspace
+        run: rm -rf node_modules dist release
+
+      - name: Authenticate with NPM
+        run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Decode macOS Signing Cert
+        run: |
+          echo "${{ secrets.MAC_CERTS }}" | base64 --decode > opnbook-cert.p12
+
+      - name: Import cert into macOS keychain
+        run: |
+          security create-keychain -p "hunter2" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "hunter2" build.keychain
+          security import opnbook-cert.p12 -k build.keychain -P "${{ secrets.MAC_CERTS_PASSWORD }}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "hunter2" build.keychain
+        env:
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+
+      - name: Set CI env vars for Notarization
+        run: |
+          echo "CSC_KEYCHAIN=build.keychain" >> $GITHUB_ENV
+          echo "APPLE_ID=${{ secrets.APPLE_ID }}" >> $GITHUB_ENV
+          echo "APPLE_APP_SPECIFIC_PASSWORD=${{ secrets.APP_SPECIFIC_PASSWORD }}" >> $GITHUB_ENV
+          echo "CSC_LINK=opnbook-cert.p12" >> $GITHUB_ENV
+          echo "CSC_KEY_PASSWORD=${{ secrets.MAC_CERTS_PASSWORD }}" >> $GITHUB_ENV
+          echo "APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}" >> $GITHUB_ENV
+
+      - name: Set VITE env vars for Renderer and Main process
+        run: |
+          echo "VITE_CLERK_CLIENT_ID=${{ secrets.PROD_VITE_CLERK_CLIENT_ID }}" >>  .env.production
+          echo "VITE_CLERK_AUTH_URL=${{ secrets.PROD_VITE_CLERK_AUTH_URL }}" >>  .env.production
+          echo "VITE_CLERK_CLIENT_SECRET=${{ secrets.PROD_VITE_CLERK_CLIENT_SECRET }}" >>  .env.production
+          echo "VITE_CLERK_REDIRECT_URI=${{ secrets.PROD_VITE_CLERK_REDIRECT_URI }}" >>  .env.production
+          echo "VITE_CLERK_TOKEN_URL=${{ secrets.PROD_VITE_CLERK_TOKEN_URL }}" >>  .env.production
+          echo "VITE_CLERK_USERINFO_URL=${{ secrets.PROD_VITE_CLERK_USERINFO_URL }}" >>  .env.production
+          echo "VITE_CLERK_PUBLISHABLE_KEY=${{ secrets.PROD_VITE_CLERK_PUBLISHABLE_KEY }}" >>  .env.production
+          echo "VITE_CLERK_FRONTEND_API=${{ secrets.PROD_VITE_CLERK_FRONTEND_API }}" >>  .env.production
+          echo "VITE_DASHBOARD_URL=${{ secrets.PROD_VITE_DASHBOARD_URL }}" >>  .env.production
+          echo "VITE_OB_API_BASE=${{ secrets.PROD_VITE_OB_API_BASE }}" >>  .env.production
+          echo "VITE_WEB_URL=${{ secrets.PROD_VITE_WEB_URL }}" >>  .env.production
+          echo "VITE_APTABASE_APP_KEY=${{ secrets.PROD_VITE_APTABASE_APP_KEY }}" >>  .env.production
+          echo "VITE_INTERCOM_APP_ID=${{ secrets.PROD_VITE_INTERCOM_APP_ID }}" >>  .env.production
+          echo "VITE_INTERCOM_HMAC_SECRET=${{ secrets.PROD_VITE_INTERCOM_HMAC_SECRET }}" >>  .env.production
+
+          # 🔥 Set them for Electron main process as well
+          echo "VITE_CLERK_CLIENT_ID=${{ secrets.PROD_VITE_CLERK_CLIENT_ID }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_CLIENT_SECRET=${{ secrets.PROD_VITE_CLERK_CLIENT_SECRET }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_AUTH_URL=${{ secrets.PROD_VITE_CLERK_AUTH_URL }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_REDIRECT_URI=${{ secrets.PROD_VITE_CLERK_REDIRECT_URI }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_TOKEN_URL=${{ secrets.PROD_VITE_CLERK_TOKEN_URL }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_USERINFO_URL=${{ secrets.PROD_VITE_CLERK_USERINFO_URL }}" >> $GITHUB_ENV
+          echo "VITE_OB_API_BASE=${{ secrets.PROD_VITE_OB_API_BASE }}" >> $GITHUB_ENV
+          echo "VITE_DASHBOARD_URL=${{ secrets.PROD_VITE_DASHBOARD_URL }}" >> $GITHUB_ENV
+          echo "VITE_WEB_URL=${{ secrets.PROD_VITE_WEB_URL }}" >> $GITHUB_ENV
+
+      - name: Build Renderer
+        run: npm run build
+
+      - name: Package + Sign + Notarize Electron App
+        run: npx electron-builder --publish never --mac --config.mac.identity="Opnbook Inc. (P3CYFAK4MG)"
+
+      - name: Upload macOS Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-mac
+          path: release/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: installer-mac
+          path: ./installer
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::761018860566:role/ci-opnbook-s3-uploader
+          aws-region: us-east-1
+
+      - name: Upload Installer to S3
+        run: aws s3 cp ./installer s3://opnbook-agent-prod/installer/ --recursive
+
+      - name: Clean up Artifact Locally
+        run: rm -rf ./installer

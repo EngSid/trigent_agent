@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+/* @tailwind base; */
+/* @tailwind components; */
+/* @tailwind utilities; */
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+  }
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+/* Additional custom styles */
+.tabs-header {
+  /* Add any additional styling as needed */
+}
+
+.tab {
+  cursor: pointer;
+}
+
+
+.tab.active {
+  background-color: #ffffff;
+  border-bottom: 2px solid #6172F3;
+}
+
+.dark .tab.active {
+  background-color: #1c1c1c; /* or dark:bg-zinc-900 */
+  border-bottom: 2px solid #6172F3;
+}
+
+
+@layer utilities {
+  .animate-spin-slow {
+    animation: spin 2s linear infinite;
+  }
+}
+
+html {
+  font-size: 14px;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+body, input, textarea, button {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+body {
+  user-select: none;
+}
+
+body.window-blurred nav {
+  opacity: 0.75;
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* 🚫 Prevent top-left traffic light zone from fading */
+body.window-blurred nav > div:first-child {
+  opacity: 1 !important;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.chrome-tab::before, 
+.chrome-tab::after {
+  content: '';
+  position: absolute;
+  height: 8px;
+  width: 8px;
+  bottom: 0;
+}
+
+.chrome-tab::before {
+  left: -8px;
+  border-bottom-right-radius: 8px;
+}
+
+.chrome-tab::after {
+  right: -8px;
+  border-bottom-left-radius: 8px;
+}
+
+.chrome-tab.active::before {
+  box-shadow: 4px 4px 0 4px white;
+}
+
+.chrome-tab.active::after {
+  box-shadow: -4px 4px 0 4px white;
+}
+
+.dark .chrome-tab.active::before {
+  box-shadow: 4px 4px 0 4px rgb(63 63 70);
+}
+
+.dark .chrome-tab.active::after {
+  box-shadow: -4px 4px 0 4px rgb(63 63 70);
+}

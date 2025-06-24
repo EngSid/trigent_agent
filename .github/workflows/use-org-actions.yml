@@ -1,0 +1,11 @@
+name: Apply Org-Wide Branch Protection
+
+on:
+  schedule:
+    - cron: '0 0 * * *'  # Runs daily
+  workflow_dispatch:  # Allows manual execution
+
+jobs:
+  enforce-protection:
+    uses: opnbook/org-actions/.github/workflows/enforce-branch-protection.yml@main  # Calls centralized workflow
+    secrets: inherit  # Inherit organization secrets

@@ -1,0 +1,37 @@
+{
+  "services": [
+    {
+      "name": "chatgpt",
+      "label": "ChatGPT",
+      "icon": "chatgpt",
+      "url": "https://chatgpt.com"
+    },
+    {
+      "name": "claude",
+      "label": "Claude",
+      "icon": "claude",
+      "url": "https://claude.ai"
+    },
+    {
+      "name": "gemini",
+      "label": "Gemini",
+      "icon": "gemini",
+      "url": "https://gemini.google.com/"
+    }
+  ],
+  "prompt-enhancer": [
+    {
+      "name": "prompt-enhancer",
+      "label": "Prompt Enhancer",
+      "icon": "prompt-enhancer",
+      "url": "https://staging.opnbook.com/ui/dashboard/prompt-enhancer"
+    }
+  ],
+  "allowedDomains": [
+    "chatgpt.com",
+    "claude.ai",
+    "gemini.google.com",
+    "clerk.accounts.dev",
+    "clerk.dev"
+  ]
+}

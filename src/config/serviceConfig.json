@@ -1,0 +1,114 @@
+{
+  "new-tab": {
+    "url": "https://example.com",
+    "csp": {}
+  },
+  "home-dashboard": {
+      "url": "http://localhost:5173/ui/dashboard",
+      "csp": {}
+  },
+  "chatgpt": {
+    "url": "https://chatgpt.com",
+    "csp": {
+      "script-src": [
+        "https://chatgpt.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "img-src": [
+        "https://chatgpt.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "worker-src": [
+        "https://chatgpt.com"
+      ],
+      "style-src": [
+        "https://chatgpt.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "font-src": [
+        "https://chatgpt.com",
+        "https://cdn.oaistatic.com"
+      ]
+    }
+  },
+  "claude": {
+    "url": "https://claude.ai",
+    "csp": {
+      "script-src": [
+        "https://claude.ai",
+        "https://accounts.google.com",
+        "https://apis.google.com",
+        "https://ssl.gstatic.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "img-src": [
+        "https://claude.ai",
+        "https://accounts.google.com",
+        "https://apis.google.com",
+        "https://ssl.gstatic.com",
+        "https://www.gstatic.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "font-src": [
+        "https://fonts.gstatic.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "worker-src": [
+        "https://claude.ai"
+      ],
+      "frame-src": [
+        "https://claude.ai"
+      ],
+      "connect-src": [
+        "https://claude.ai"
+      ],
+      "style-src": [
+        "https://claude.ai",
+        "https://cdn.oaistatic.com"
+      ]
+    }
+  },
+  "gemini": {
+    "url": "https://gemini.google.com/",
+    "csp": {
+      "script-src": [
+        "https://gemini.google.com",
+        "https://ssl.gstatic.com",
+        "https://www.google.com",
+        "https://apis.google.com",
+        "https://www.googletagmanager.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "img-src": [
+        "https://gemini.google.com",
+        "https://ssl.gstatic.com",
+        "https://www.google.com",
+        "https://lh3.googleusercontent.com",
+        "https://www.gstatic.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "font-src": [
+        "https://fonts.gstatic.com",
+        "https://ssl.gstatic.com",
+        "https://cdn.oaistatic.com"
+      ],
+      "worker-src": [
+        "https://gemini.google.com"
+      ],
+      "frame-src": [
+        "https://gemini.google.com"
+      ],
+      "connect-src": [
+        "https://gemini.google.com"
+      ],
+      "style-src": [
+        "https://gemini.google.com",
+        "https://cdn.oaistatic.com"
+      ]
+    }
+  },
+  "prompt-enhancer": {
+    "url": "https://staging.opnbook.com/ui/dashboard/prompt-enhancer",
+    "csp": {}
+  }
+}

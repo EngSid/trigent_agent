@@ -1,0 +1,103 @@
+name: Stage [Windows] Build & Deploy Opnbook App
+
+on:
+  push:
+    tags:
+      - 'v-*-windows-stage'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      artifact-name: installer-windows
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20.18.3
+          cache: 'npm'
+
+      - name: Clean Workspace
+        run: |
+            if (Test-Path node_modules) { Remove-Item -Recurse -Force node_modules }
+            if (Test-Path dist) { Remove-Item -Recurse -Force dist }
+            if (Test-Path release) { Remove-Item -Recurse -Force release }
+        shell: pwsh
+   
+
+      - name: Authenticate with NPM
+        run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > $env:USERPROFILE\.npmrc
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Set VITE env vars for Main/Renderer
+        run: |
+          echo "VITE_CLERK_CLIENT_ID=${{ secrets.STAGE_VITE_CLERK_CLIENT_ID }}" >> .env.production
+          echo "VITE_CLERK_AUTH_URL=${{ secrets.STAGE_VITE_CLERK_AUTH_URL }}" >> .env.production
+          echo "VITE_CLERK_CLIENT_SECRET=${{ secrets.STAGE_VITE_CLERK_CLIENT_SECRET }}" >> .env.production
+          echo "VITE_CLERK_REDIRECT_URI=${{ secrets.STAGE_VITE_CLERK_REDIRECT_URI }}" >> .env.production
+          echo "VITE_CLERK_TOKEN_URL=${{ secrets.STAGE_VITE_CLERK_TOKEN_URL }}" >> .env.production
+          echo "VITE_CLERK_USERINFO_URL=${{ secrets.STAGE_VITE_CLERK_USERINFO_URL }}" >> .env.production
+          echo "VITE_CLERK_PUBLISHABLE_KEY=${{ secrets.STAGE_VITE_CLERK_PUBLISHABLE_KEY }}" >> .env.production
+          echo "VITE_CLERK_FRONTEND_API=${{ secrets.STAGE_VITE_CLERK_FRONTEND_API }}" >> .env.production
+          echo "VITE_DASHBOARD_URL=${{ secrets.STAGE_VITE_DASHBOARD_URL }}" >> .env.production
+          echo "VITE_OB_API_BASE=${{ secrets.STAGE_VITE_OB_API_BASE }}" >> .env.production
+          echo "VITE_WEB_URL=${{ secrets.STAGE_VITE_WEB_URL }}" >> .env.production
+          echo "VITE_APTABASE_APP_KEY=${{ secrets.STAGE_VITE_APTABASE_APP_KEY }}" >> .env.production
+          echo "VITE_INTERCOM_APP_ID=${{ secrets.STAGE_VITE_INTERCOM_APP_ID }}" >> .env.production
+          echo "VITE_INTERCOM_HMAC_SECRET=${{ secrets.STAGE_VITE_INTERCOM_HMAC_SECRET }}" >> .env.production
+
+          # 🔥 Set them for Electron main process as well
+          echo "VITE_CLERK_CLIENT_ID=${{ secrets.STAGE_VITE_CLERK_CLIENT_ID }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_CLIENT_SECRET=${{ secrets.STAGE_VITE_CLERK_CLIENT_SECRET }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_AUTH_URL=${{ secrets.STAGE_VITE_CLERK_AUTH_URL }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_REDIRECT_URI=${{ secrets.STAGE_VITE_CLERK_REDIRECT_URI }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_TOKEN_URL=${{ secrets.STAGE_VITE_CLERK_TOKEN_URL }}" >> $GITHUB_ENV
+          echo "VITE_CLERK_USERINFO_URL=${{ secrets.STAGE_VITE_CLERK_USERINFO_URL }}" >> $GITHUB_ENV
+          echo "VITE_OB_API_BASE=${{ secrets.STAGE_VITE_OB_API_BASE }}" >> $GITHUB_ENV
+          echo "VITE_DASHBOARD_URL=${{ secrets.STAGE_VITE_DASHBOARD_URL }}" >> $GITHUB_ENV
+          echo "VITE_WEB_URL=${{ secrets.STAGE_VITE_WEB_URL }}" >> $GITHUB_ENV 
+
+      - name: Build Renderer
+        run: npm run build
+
+      - name: Package Electron App for Windows
+        run: npx electron-builder --publish never --win
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: release/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: installer-windows
+          path: ./installer
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::761018860566:role/ci-opnbook-s3-uploader
+          aws-region: us-east-1
+
+      - name: Upload Installer to S3
+        run: aws s3 cp ./installer s3://opnbook-agent-test/installer/ --recursive
+
+      - name: Clean up Artifact Locally
+        run: rm -rf ./installer

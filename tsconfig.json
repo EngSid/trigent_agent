@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/assets/*": ["./src/assets/*"]
+    },
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*.js", "src/**/*.ts"]
+}

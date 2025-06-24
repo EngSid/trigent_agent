@@ -1,0 +1,11 @@
+name: Use Org-Wide CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  org-ci:
+    uses: your-org/org-actions/.github/workflows/org-ci.yml@main  # Calls the org-wide workflow
+    secrets: inherit  # Inherit organization secrets

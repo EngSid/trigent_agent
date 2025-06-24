@@ -1,0 +1,26 @@
+node_modules
+src/scripts/bulkDel.js
+
+out/
+
+
+# secrets
+.env
+.env.development
+.env.production
+.env.local
+.env.*
+
+.DS_Store
+
+
+yarn.lock
+
+# release
+release
+release*
+
+logs
+main.log
+renderer.log
+*.log
