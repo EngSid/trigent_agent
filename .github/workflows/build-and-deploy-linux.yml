@@ -69,7 +69,7 @@ jobs:
         run: npx electron-builder --publish never --linux
 
       - name: Upload Linux Installer Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: installer-linux
           path: release/

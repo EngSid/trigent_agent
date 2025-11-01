@@ -95,7 +95,7 @@ jobs:
         run: npx electron-builder --publish never --mac --config.mac.identity="Opnbook Inc. (P3CYFAK4MG)"
 
       - name: Upload macOS Installer Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: installer-mac
           path: release/
